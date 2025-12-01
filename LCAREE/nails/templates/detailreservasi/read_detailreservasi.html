@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">  
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Read Detail Reservasi</title>
+</head>
+<body>
+    <div style="overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch;">
+    <table style="min-width: 1000px; table-layout: fixed;">
+        <thead>   
+            <tr>
+                <th>No</th>
+                <th>ID Detail Reservasi</th> 
+                <th>ID Reservasi</th>
+                <th>Nama Pelanggan</th>
+                <th>Layanan</th>
+                <th>Harga Final</th>
+                {% if is_owner or is_petugas %}
+                <th>Action</th>
+                {% endif %}
+            </tr>
+        </thead>
+                
+        <tbody>
+            {% for item in alldetailreservasi %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ item.id_detailreservasi }}</td>
+                <td>{{ item.id_reservasi.id_reservasi }}</td>
+                <td>{{ item.id_reservasi.id_pelanggan.nama_pelanggan }}</td>
+                <td>{{ item.id_layanan.nama_layanan }}</td>
+                <td>Rp {{ item.harga_final }}</td>
+
+                {% if is_owner or is_petugas %}
+                <td>
+                    <a href="{% url 'update_detailreservasi' item.id_detailreservasi %}">
+                        <button>Update</button>
+                    </a>
+
+                    <a href="{% url 'delete_detailreservasi' item.id_detailreservasi %}">
+                        <button>Delete</button>
+                    </a>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    <a href="{% url 'create_detailreservasi' %}">
+        <button>Create</button>
+    </a>
+</body>
+</html>

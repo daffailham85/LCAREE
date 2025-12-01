@@ -1,0 +1,127 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block title %}Update Reservasi{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h3 class="page-title">Update Reservasi</h3>
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item">
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+      </li>
+      <li class="breadcrumb-item">
+        <a href="{% url 'read_reservasi' %}">Reservasi</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">Update</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="row">
+  <div class="col-12 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">Reservasi Form</h4>
+        <p class="card-description">Update the reservation</p>
+
+        {% if messages %}
+        <div class="alert alert-danger">
+          {% for message in messages %} {{ message }} {% endfor %}
+        </div>
+        {% endif %}
+
+        <form class="forms-sample" method="POST">
+          {% csrf_token %}
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Nama Pelanggan</label>
+                <select class="form-control" name="nama_pelanggan" required>
+                  <option value="">-- Pilih Pelanggan --</option>
+                  {% for item in pelangganobj %}
+                  <option value="{{ item.id_pelanggan }}"
+                    {% if item.id_pelanggan == getreservasi.id_pelanggan.id_pelanggan %}selected{% endif %}>
+                    {{ item.nama_pelanggan }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Nama Petugas</label>
+                <select class="form-control" name="nama_petugas" required>
+                  <option value="">-- Pilih Petugas --</option>
+                  {% for item in petugasobj %}
+                  <option value="{{ item.id_petugas }}"
+                    {% if item.id_petugas == getreservasi.id_petugas.id_petugas %}selected{% endif %}>
+                    {{ item.nama_petugas }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Tanggal Reservasi</label>
+                <input type="date" class="form-control" name="tanggal_reservasi"
+                  value="{{ getreservasi.tanggal_reservasi|date:'Y-m-d' }}" required />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Waktu Reservasi</label>
+                <input type="time" class="form-control" name="waktu_reservasi"
+                  value="{{ getreservasi.waktu_reservasi|time:'H:i' }}" required />
+              </div>
+            </div>
+          </div>
+
+          <h4 class="card-title mt-4">Detail Layanan</h4>
+
+          {% for d in detail_list %}
+          <div class="border p-3 mb-3 rounded">
+
+            <input type="hidden" name="detail_id_{{ forloop.counter0 }}" value="{{ d.id_detailreservasi }}">
+
+            <div class="form-group">
+              <label>Pilih Layanan</label>
+              <select class="form-control" name="layanan_{{ forloop.counter0 }}" required>
+                <option value="">-- Pilih Layanan --</option>
+                {% for item in layananobj %}
+                <option value="{{ item.id_layanan }}"
+                  {% if d.id_layanan.id_layanan == item.id_layanan %}selected{% endif %}>
+                  {{ item.nama_layanan }} (Rp{{ item.harga_dasar }})
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Harga Final</label>
+              <input type="number" class="form-control" name="harga_final_{{ forloop.counter0 }}"
+                     value="{{ d.harga_final }}" required>
+            </div>
+
+          </div>
+          {% endfor %}
+
+          <div class="mt-4">
+            <button type="submit" class="btn btn-primary mr-2">Submit</button>
+            <a href="{% url 'read_reservasi' %}" class="btn btn-light">Cancel</a>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

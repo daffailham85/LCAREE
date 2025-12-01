@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Laporan Transaksi PDF</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            color: #333;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+        .header p {
+            margin: 3px 0;
+            font-size: 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+            font-size: 11px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 6px;
+            text-align: left;
+        }
+        th {
+            background: #f2f2f2;
+            font-weight: bold;
+        }
+        .detail-title {
+            font-weight: bold;
+            margin-top: 10px;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+        .total-row {
+            text-align: right;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Laporan Transaksi</h1>
+    <p>Sistem Reservasi Layanan</p>
+    {% if start_date and end_date %}
+        <p>Periode: {{ start_date }} sampai {{ end_date }}</p>
+    {% endif %}
+</div>
+
+{% for report in transaction_reports %}
+<table>
+    <tr>
+        <th>No Reservasi</th>
+        <td>{{ report.no_reservasi }}</td>
+    </tr>
+    <tr>
+        <th>Nama Pelanggan</th>
+        <td>{{ report.nama_pelanggan }}</td>
+    </tr>
+    <tr>
+        <th>Tanggal Reservasi</th>
+        <td>{{ report.tanggal_reservasi }}</td>
+    </tr>
+    <tr>
+        <th>Waktu Reservasi</th>
+        <td>{{ report.waktu_reservasi|default:"-" }}</td>
+    </tr>
+</table>
+
+<p class="detail-title">Detail Layanan:</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Nama Layanan</th>
+            <th>Harga Final</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for d in report.details %}
+        <tr>
+            <td>{{ d.nama_layanan }}</td>
+            <td>Rp {{ d.harga_final }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p class="detail-title">Total Pembayaran: <strong>Rp {{ report.total }}</strong></p>
+<hr style="margin: 20px 0;">
+{% endfor %}
+
+<div class="total-row">
+    Total Semua Transaksi: Rp {{ total_all }}
+</div>
+
+</body>
+</html>

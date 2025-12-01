@@ -1,0 +1,86 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block title %}Create Customer{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h3 class="page-title">Create Customer</h3>
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item">
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+      </li>
+      <li class="breadcrumb-item">
+        <a href="{% url 'read_pelanggan' %}">Customer</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">Create</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="row">
+  <div class="col-md-6 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">Customer Form</h4>
+        <p class="card-description">Create a new customer</p>
+
+        {% if messages %}
+        <div class="alert alert-danger">
+          {% for message in messages %}
+            {{ message }}
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <form class="forms-sample" method="POST">
+          {% csrf_token %}
+
+          <!-- NAMA -->
+          <div class="form-group">
+            <label for="nama_pelanggan">Nama Pelanggan</label>
+            <input
+              type="text"
+              class="form-control"
+              id="nama_pelanggan"
+              name="nama_pelanggan"
+              placeholder="Enter customer name"
+              required
+            />
+          </div>
+
+          <!-- ALAMAT -->
+          <div class="form-group">
+            <label for="alamat">Alamat</label>
+            <textarea
+              class="form-control"
+              id="alamat"
+              name="alamat"
+              placeholder="Enter address"
+              rows="3"
+            ></textarea>
+          </div>
+
+          <!-- NOMOR TELEPON -->
+          <div class="form-group">
+            <label for="no_telepon">No Telepon</label>
+            <input
+              type="number"
+              class="form-control"
+              id="no_telepon"
+              name="no_telepon"
+              placeholder="Enter phone number"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary mr-2">Submit</button>
+          <a href="{% url 'read_pelanggan' %}" class="btn btn-light">Cancel</a>
+
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

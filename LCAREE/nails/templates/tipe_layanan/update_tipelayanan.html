@@ -1,0 +1,89 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Update Layanan{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h3 class="page-title">Update Layanan</h3>
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item">
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+      </li>
+      <li class="breadcrumb-item">
+        <a href="{% url 'read_layanan' %}">Tipe Layanan</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">Update</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="row">
+  <div class="col-md-6 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+
+        <h4 class="card-title">Layanan Form</h4>
+        <p class="card-description">Update the service</p>
+
+        {% if messages %}
+        <div class="alert alert-danger">
+          {% for message in messages %}
+            {{ message }}
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <form class="forms-sample" method="POST">
+          {% csrf_token %}
+
+          <!-- Nama Layanan -->
+          <div class="form-group">
+            <label for="nama_layanan">Nama Layanan</label>
+            <input
+              type="text"
+              class="form-control"
+              id="nama_layanan"
+              name="nama_layanan"
+              placeholder="Enter service name"
+              value="{{ layanan.nama_layanan }}"
+              required
+            />
+          </div>
+
+          <!-- Harga Dasar -->
+          <div class="form-group">
+            <label for="harga_dasar">Harga Dasar</label>
+            <input
+              type="number"
+              class="form-control"
+              id="harga_dasar"
+              name="harga_dasar"
+              placeholder="Enter price"
+              value="{{ layanan.harga_dasar }}"
+              required
+            />
+          </div>
+
+          <!-- Estimasi Durasi -->
+          <div class="form-group">
+            <label for="estimasi_durasi">Estimasi Durasi</label>
+            <input
+              type="time"
+              class="form-control"
+              id="estimasi_durasi"
+              name="estimasi_durasi"
+              value="{{ layanan.estimasi_durasi|default_if_none:'' }}"
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary mr-2">Submit</button>
+          <a href="{% url 'read_layanan' %}" class="btn btn-light">Cancel</a>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

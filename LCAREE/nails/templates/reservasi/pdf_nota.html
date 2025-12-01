@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: sans-serif; }
+        h2 { text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #000; padding: 8px; text-align: left; }
+        .total { text-align: right; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<h2>NOTA RESERVASI</h2>
+
+<p><b>No Reservasi:</b> {{ reservasi.no_reservasi }}</p>
+<p><b>Pelanggan:</b> {{ reservasi.id_pelanggan.nama_pelanggan }}</p>
+<p><b>Tanggal:</b> {{ reservasi.tanggal_reservasi }}</p>
+<p><b>Waktu:</b> {{ reservasi.waktu_reservasi }}</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Nama Layanan</th>
+            <th>Harga</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for d in details %}
+        <tr>
+            <td>{{ d.id_layanan.nama_layanan }}</td>
+            <td>Rp {{ format_rupiah(d.harga_final) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3 class="total">Total: Rp {{ format_rupiah(total) }}</h3>
+
+</body>
+</html>

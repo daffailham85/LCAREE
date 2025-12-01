@@ -1,0 +1,220 @@
+{% extends 'base/base.html' %} {% load static custom_filters %} {% block title %}Create
+Reservasi{% endblock %} {% block content %}
+<div class="page-header">
+  <h3 class="page-title">Create Reservasi</h3>
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item">
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+      </li>
+      <li class="breadcrumb-item">
+        <a href="{% url 'read_reservasi' %}">Reservasi</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">Create</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="row">
+  <div class="col-12 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">Reservasi Form</h4>
+        <p class="card-description">Create a new reservation</p>
+        {% if messages %}
+        <div class="alert alert-danger">
+          {% for message in messages %} {{ message }} {% endfor %}
+        </div>
+        {% endif %}
+        <form class="forms-sample" method="POST">
+          {% csrf_token %}
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="nama_customer">Nama Customer</label>
+                <select
+                  class="form-control"
+                  id="nama_customer"
+                  name="nama_customer"
+                  required
+                >
+                  <option value="">-- Pilih Customer --</option>
+                  {% for item in customerobj %}
+                  <option value="{{item.nama_customer}}">
+                    {{item.nama_customer}}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="nama_petugas">Nama Petugas</label>
+                <select
+                  class="form-control"
+                  id="nama_petugas"
+                  name="nama_petugas"
+                  required
+                >
+                  <option value="">-- Pilih Petugas --</option>
+                  {% for item in petugasobj %}
+                  <option value="{{item.nama_petugas}}">
+                    {{item.nama_petugas}}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-2">
+              <div class="form-group">
+                <label for="tanggal_reservasi">Tanggal Reservasi</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  id="tanggal_reservasi"
+                  name="tanggal_reservasi"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <h4 class="card-title mt-4">Detail Reservasi</h4>
+          <div id="room-details-container">
+            <div class="room-detail border p-3 mb-3 rounded">
+              <h5>Room 1 (Required)</h5>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>No Kamar</label>
+                    <select class="form-control" name="no_kamar[]" required>
+                      <option value="">-- Pilih Kamar --</option>
+                      {% for item in kamarobj %}
+                      <option value="{{item.no_kamar}}">
+                        {{item.no_kamar}} - {{item.tipe_kamar}}
+                        (Rp{{item.harga|rupiah_currency}})
+                      </option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>Tanggal Check-in</label>
+                    <input
+                      type="date"
+                      class="form-control"
+                      name="tanggal_checkin[]"
+                      required
+                    />
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>Tanggal Check-out</label>
+                    <input
+                      type="date"
+                      class="form-control"
+                      name="tanggal_checkout[]"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="btn btn-danger btn-sm remove-room-btn"
+                style="display: none"
+              >
+                Remove Room
+              </button>
+            </div>
+          </div>
+          <button type="button" id="add-room-btn" class="btn btn-primary">
+            Add Room
+          </button>
+          <div class="mt-4">
+            <button type="submit" class="btn btn-primary mr-2">Submit</button>
+            <a href="{% url 'read_reservasi' %}" class="btn btn-light"
+              >Cancel</a
+            >
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const addRoomBtn = document.getElementById("add-room-btn");
+    const roomDetailsContainer = document.getElementById(
+      "room-details-container"
+    );
+
+    addRoomBtn.addEventListener("click", function () {
+      const roomCount =
+        roomDetailsContainer.querySelectorAll(".room-detail").length;
+      const newRoomNumber = roomCount + 1;
+
+      // Duplicate the first room detail as template
+      const firstRoomDetail =
+        roomDetailsContainer.querySelector(".room-detail");
+      const newRoomDetail = firstRoomDetail.cloneNode(true);
+
+      // Update the heading and clear input values
+      newRoomDetail.querySelector(
+        "h5"
+      ).textContent = `Room ${newRoomNumber} (Optional)`;
+      const selects = newRoomDetail.querySelectorAll("select");
+      selects.forEach((select) => {
+        select.value = "";
+        select.required = false;
+      });
+      const inputs = newRoomDetail.querySelectorAll('input[type="date"]');
+      inputs.forEach((input) => {
+        input.value = "";
+        input.required = false;
+      });
+
+      // Show remove button when more than 1 room
+      const removeBtn = newRoomDetail.querySelector(".remove-room-btn");
+      removeBtn.style.display = "inline-block";
+
+      // Handle room removal
+      removeBtn.addEventListener("click", function () {
+        newRoomDetail.remove();
+        updateRoomHeadings();
+      });
+
+      roomDetailsContainer.appendChild(newRoomDetail);
+    });
+
+    function updateRoomHeadings() {
+      const roomDetails = roomDetailsContainer.querySelectorAll(".room-detail");
+      roomDetails.forEach((roomDetail, index) => {
+        const heading = roomDetail.querySelector("h5");
+        heading.textContent = `Room ${index + 1} ${
+          index === 0 ? "(Required)" : "(Optional)"
+        }`;
+        const removeBtn = roomDetail.querySelector(".remove-room-btn");
+        if (index === 0) {
+          removeBtn.style.display = "none";
+          // At least 1 room required
+          roomDetail
+            .querySelectorAll('select, input[type="date"]')
+            .forEach((el) => (el.required = true));
+        } else {
+          removeBtn.style.display = "inline-block";
+          // Other rooms can be removed
+          roomDetail
+            .querySelectorAll('select, input[type="date"]')
+            .forEach((el) => (el.required = false));
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

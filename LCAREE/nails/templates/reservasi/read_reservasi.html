@@ -1,0 +1,125 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block title %}Data Reservasi{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h3 class="page-title">Data Reservasi</h3>
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'base' %}">Dashboard</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Reservasi</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="row">
+  <div class="col-lg-12 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+
+        {% if messages %}
+        <div class="alert alert-info">
+          {% for message in messages %}
+            {{ message }}
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="d-flex justify-content-between">
+          <h4 class="card-title">Tabel Reservasi</h4>
+          <a href="{% url 'create_reservasi' %}" class="btn btn-primary btn-sm">+ Tambah Reservasi</a>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-bordered mt-3">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>
+                  <a href="?sort=no_reservasi&order={% if order == 'asc' %}desc{% else %}asc{% endif %}">
+                    No Reservasi
+                  </a>
+                </th>
+                <th>Pelanggan</th>
+                <th>Petugas</th>
+                <th>
+                  <a href="?sort=tanggal_reservasi&order={% if order == 'asc' %}desc{% else %}asc{% endif %}">
+                    Tanggal
+                  </a>
+                </th>
+                <th>Waktu</th>
+                <th>Detail Layanan</th>
+                <th>Total (Rp)</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% for r in reservasiobj %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ r.no_reservasi }}</td>
+                <td>{{ r.id_pelanggan.nama_pelanggan }}</td>
+                <td>{{ r.id_petugas.nama_petugas }}</td>
+                <td>{{ r.tanggal_reservasi|date:"d-m-Y" }}</td>
+                <td>{{ r.waktu_reservasi }}</td>
+
+                <!-- DETAIL LAYANAN -->
+                <td>
+                  {% with details=details_by_reservasi[r.id_reservasi] %}
+                    {% if details %}
+                      <ul class="pl-3">
+                        {% for d in details %}
+                        <li>{{ d.id_layanan.nama_layanan }} – Rp{{ d.harga_final }}</li>
+                        {% endfor %}
+                      </ul>
+                    {% else %}
+                      <span class="text-muted">Tidak ada layanan</span>
+                    {% endif %}
+                  {% endwith %}
+                </td>
+
+                <!-- TOTAL HARGA -->
+                <td>
+                  {% with details=details_by_reservasi[r.id_reservasi] %}
+                    {% if details %}
+                      {% with total=0 %}
+                        {% for d in details %}
+                          {% with total=total|add:d.harga_final %}{% endwith %}
+                        {% endfor %}
+                        Rp{{ total }}
+                      {% endwith %}
+                    {% else %}
+                      Rp0
+                    {% endif %}
+                  {% endwith %}
+                </td>
+
+                <!-- AKSI -->
+                <td>
+                  <a href="{% url 'update_reservasi' r.id_reservasi %}"
+                     class="btn btn-warning btn-sm">Edit</a>
+
+                  <a href="{% url 'delete_reservasi' r.id_reservasi %}"
+                     class="btn btn-danger btn-sm"
+                     onclick="return confirm('Yakin ingin menghapus reservasi ini?')">
+                     Delete
+                  </a>
+
+                  <a href="{% url 'pdf_nota_reservasi' r.id_reservasi %}"
+                     class="btn btn-info btn-sm mt-1">PDF</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
