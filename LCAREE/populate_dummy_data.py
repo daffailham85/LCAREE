@@ -1,34 +1,41 @@
 import os
 import django
-from datetime import date, timedelta, time, datetime
+from datetime import date, timedelta, time
 import random
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Lcare.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'LCAREE.settings')
 django.setup()
 
 from nails.models import Pelanggan, Petugas, TipeLayanan, Reservasi, DetailReservasi
 
 # Bersihkan semua data lama
-Pelanggan.objects.all().delete()
-Petugas.objects.all().delete()
-TipeLayanan.objects.all().delete()
-Reservasi.objects.all().delete()
+print("Menghapus data lama...")
 DetailReservasi.objects.all().delete()
-
-print("All data deleted.\n")
+Reservasi.objects.all().delete()
+TipeLayanan.objects.all().delete()
+Petugas.objects.all().delete()
+Pelanggan.objects.all().delete()
+print("✓ Semua data lama berhasil dihapus.\n")
 
 # 1. Dummy Petugas
-petugas_list = [
-    Petugas(nama_petugas='Salsa', jabatan='Nail Artist'),
-    Petugas(nama_petugas='Rani', jabatan='Nail Artist'),
-    Petugas(nama_petugas='Nadya', jabatan='Admin'),
-    Petugas(nama_petugas='Bella', jabatan='Kasir'),
-    Petugas(nama_petugas='Dewi', jabatan='Owner'),
+print("Membuat data Petugas...")
+petugas_data = [
+    ('Salsa', 'Nail Artist'),
+    ('Rani', 'Nail Artist'),
+    ('Nadya', 'Admin'),
+    ('Bella', 'Kasir'),
+    ('Dewi', 'Owner'),
 ]
-Petugas.objects.bulk_create(petugas_list)
-print("Dummy Petugas created.\n")
+
+for nama, jabatan in petugas_data:
+    Petugas.objects.create(
+        nama_petugas=nama,
+        jabatan=jabatan
+    )
+print(f"✓ {Petugas.objects.count()} Petugas berhasil dibuat.\n")
 
 # 2. Dummy Layanan Nail Art
+print("Membuat data Layanan...")
 layanan_data = [
     ("Basic Nail Art", 50000, time(0, 30)),
     ("Premium Nail Art", 95000, time(1, 0)),
@@ -46,63 +53,72 @@ for nama, harga, durasi in layanan_data:
         harga_dasar=harga,
         estimasi_durasi=durasi
     )
-
-print("Dummy Layanan Nail Art created.\n")
+print(f"✓ {TipeLayanan.objects.count()} Layanan berhasil dibuat.\n")
 
 # 3. Dummy Pelanggan
+print("Membuat data Pelanggan...")
 pelanggan_data = [
     "Aulia", "Bella", "Cindy", "Dewi", "Eka",
-    "Fitri", "Gita", "Hana", "Intan", "Joko"
+    "Fitri", "Gita", "Hana", "Intan", "Joko",
+    "Kartika", "Linda", "Maya", "Nisa", "Olivia"
 ]
 
-for p in pelanggan_data:
+for nama in pelanggan_data:
     Pelanggan.objects.create(
-        nama_pelanggan=p,
-        alamat=f"Jl. Mawar No. {random.randint(1,100)}",
-        no_telepon=81200000000 + random.randint(100,999)
+        nama_pelanggan=nama,
+        alamat=f"Jl. Mawar No. {random.randint(1, 100)}, Malang",
+        no_telepon=81200000000 + random.randint(100000, 999999)
     )
+print(f"✓ {Pelanggan.objects.count()} Pelanggan berhasil dibuat.\n")
 
-print("Dummy Pelanggan created.\n")
-
-# 4. Dummy Reservasi
+# 4. Dummy Reservasi + Detail
+print("Membuat data Reservasi dan Detail...")
 pelanggan_all = list(Pelanggan.objects.all())
 petugas_all = list(Petugas.objects.all())
 layanan_all = list(TipeLayanan.objects.all())
 
-reservasi_list = []
-
 base_date = date.today() - timedelta(days=180)
 
-for i in range(40):  # 40 reservasi
+for i in range(50):  # 50 reservasi
     pelanggan = random.choice(pelanggan_all)
     petugas = random.choice(petugas_all)
 
+    # Random tanggal dalam 6 bulan terakhir
     tanggal = base_date + timedelta(days=random.randint(0, 180))
+    
+    # Random waktu kerja 09:00 - 18:00
     waktu = time(random.randint(9, 18), random.choice([0, 15, 30, 45]))
 
-    # generate no_reservasi
-    date_str = tanggal.strftime('%Y%m%d')
-    existing = Reservasi.objects.filter(no_reservasi__startswith=f"RES-{date_str}-").values_list("no_reservasi", flat=True)
-    seqs = [int(x.split("-")[-1]) for x in existing] if existing else []
-    next_seq = max(seqs) + 1 if seqs else 1
-    no_reservasi = f"RES-{date_str}-{next_seq:04d}"
-
+    # Buat reservasi
     reserv = Reservasi.objects.create(
-        no_reservasi=no_reservasi,
         id_pelanggan=pelanggan,
         id_petugas=petugas,
         tanggal_reservasi=tanggal,
         waktu_reservasi=waktu
     )
 
-    # buat detail 1–3 layanan
-    for j in range(random.randint(1, 3)):
-        layanan = random.choice(layanan_all)
+    # Buat detail dengan 1-3 layanan random
+    num_layanan = random.randint(1, 3)
+    selected_layanan = random.sample(layanan_all, num_layanan)
+    
+    for layanan in selected_layanan:
         DetailReservasi.objects.create(
             id_reservasi=reserv,
             id_layanan=layanan,
             harga_final=layanan.harga_dasar
         )
 
-print("Dummy Reservasi + DetailReservasi created.\n")
-print("=== DONE: Dummy data berhasil dibuat ===")
+print(f"✓ {Reservasi.objects.count()} Reservasi berhasil dibuat.")
+print(f"✓ {DetailReservasi.objects.count()} Detail Reservasi berhasil dibuat.\n")
+
+# Summary
+print("=" * 50)
+print("SUMMARY - DATA BERHASIL DIBUAT")
+print("=" * 50)
+print(f"Total Pelanggan      : {Pelanggan.objects.count()}")
+print(f"Total Petugas        : {Petugas.objects.count()}")
+print(f"Total Layanan        : {TipeLayanan.objects.count()}")
+print(f"Total Reservasi      : {Reservasi.objects.count()}")
+print(f"Total Detail         : {DetailReservasi.objects.count()}")
+print("=" * 50)
+print("\n✅ Dummy data berhasil dibuat! Silahkan refresh dashboard.\n")

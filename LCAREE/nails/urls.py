@@ -14,6 +14,7 @@ urlpatterns = [
 
     # CRUD PELANGGAN
     path('create_pelanggan/', views.create_pelanggan, name='create_pelanggan'),
+    path('create_customer/', views.create_pelanggan, name='create_customer'),
     path('read_pelanggan/', views.read_pelanggan, name='read_pelanggan'),
     path('update_pelanggan/<str:id>/', views.update_pelanggan, name='update_pelanggan'),
     path('delete_pelanggan/<str:id>/', views.delete_pelanggan, name='delete_pelanggan'),
@@ -45,4 +46,7 @@ urlpatterns = [
     # LAPORAN & EXPORT
     path('laporan_transaksi/', views.laporan_transaksi, name='laporan_transaksi'),
     path('reservasi/nota/<int:id>/', views.nota_reservasi_pdf, name='nota_reservasi_pdf'),
+
+    # test
+    path('dashboard-test/', views.dashboard_test, name='dashboard_test'),
 ]

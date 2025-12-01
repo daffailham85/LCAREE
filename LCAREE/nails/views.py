@@ -361,19 +361,28 @@ def read_reservasi(request):
     order = request.GET.get("order", "asc")
 
     if order == "desc":
-        data = models.Reservasi.objects.select_related("id_pelanggan", "id_petugas").all().order_by(
-            f"-{sort}")
+        data = models.Reservasi.objects.select_related("id_pelanggan", "id_petugas").all().order_by(f"-{sort}")
     else:
         data = models.Reservasi.objects.select_related("id_pelanggan", "id_petugas").all().order_by(sort)
 
+    # Group details by reservasi and calculate totals
     details_grouped = {}
-    for d in models.DetailReservasi.objects.all():
+    totals = {}
+    
+    for d in models.DetailReservasi.objects.select_related("id_reservasi", "id_layanan").all():
         rid = d.id_reservasi.id_reservasi
-        details_grouped.setdefault(rid, []).append(d)
+        
+        if rid not in details_grouped:
+            details_grouped[rid] = []
+            totals[rid] = 0
+        
+        details_grouped[rid].append(d)
+        totals[rid] += float(d.harga_final)
 
     return render(request, "reservasi/read_reservasi.html", {
         "reservasiobj": data,
         "details_by_reservasi": details_grouped,
+        "totals_by_reservasi": totals,
         "sort_by": sort,
         "order": order
     })
@@ -625,3 +634,9 @@ def nota_reservasi_pdf(request, id):
     response["Content-Disposition"] = f"attachment; filename=nota-{id}.pdf"
     return response
 
+# ...existing code...
+from django.http import HttpResponse
+
+def dashboard_test(request):
+    return HttpResponse("DASHBOARD OK")
+# ...existing code...

@@ -1,150 +1,154 @@
-{% load static %}
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lcare Dashboard</title>
-
-    <!-- Bootstrap + Base Vendor CSS -->
-    <link rel="stylesheet" href="{% static 'assets/vendors/css/bootstrap-datepicker.css' %}">
-    <link rel="stylesheet" href="{% static 'assets/vendors/css/font-awesome.min.css' %}">
-    <link rel="stylesheet" href="{% static 'assets/icons/materialdesignicons.min.css' %}">
-
-    <!-- Main Template CSS -->
-    <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+    <title>L'CAREE Salon</title>
+    {% load static %}
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <style>
+        .border-left-primary { border-left: 0.25rem solid #4e73df !important; }
+        .border-left-success { border-left: 0.25rem solid #1cc88a !important; }
+        .border-left-info { border-left: 0.25rem solid #36b9cc !important; }
+        .border-left-warning { border-left: 0.25rem solid #f6c23e !important; }
+        
+        #wrapper {
+            display: flex;
+        }
+        
+        #sidebar {
+            min-height: 100vh;
+            width: 250px;
+            background: linear-gradient(180deg, #4e73df 10%, #224abe 100%);
+        }
+        
+        #content-wrapper {
+            flex: 1;
+            background-color: #f8f9fc;
+        }
+        
+        .sidebar-brand {
+            padding: 1.5rem;
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .nav-item a {
+            color: rgba(255,255,255,.8);
+            padding: 1rem;
+            display: block;
+            text-decoration: none;
+        }
+        
+        .nav-item a:hover {
+            background-color: rgba(255,255,255,.1);
+            color: white;
+        }
+        
+        .topbar {
+            background-color: white;
+            padding: 1rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58,59,69,.15);
+        }
+    </style>
 </head>
-
 <body>
-
-    <!-- SIDEBAR -->
-    <nav class="sidebar sidebar-offcanvas" id="sidebar">
-        <ul class="nav">
-
+    <div id="wrapper">
+        <!-- Sidebar -->
+        <ul class="navbar-nav sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                L'CAREE SALON
+            </div>
+            
             <li class="nav-item">
-                <a class="nav-link" href="{% url 'dashboard' %}">
-                    <i class="mdi mdi-home menu-icon"></i>
-                    <span class="menu-title">Dashboard</span>
+                <a href="{% url 'dashboard' %}">
+                    <i class="fas fa-fw fa-tachometer-alt"></i> Dashboard
                 </a>
             </li>
-
+            
             <li class="nav-item">
-                <a class="nav-link" data-toggle="collapse" href="#pelanggan-menu">
-                    <i class="mdi mdi-account-multiple menu-icon"></i>
-                    <span class="menu-title">Pelanggan</span>
-                    <i class="menu-arrow"></i>
-                </a>
-                <div class="collapse" id="pelanggan-menu">
-                    <ul class="nav flex-column sub-menu">
-                        <li class="nav-item"><a class="nav-link" href="{% url 'read_pelanggan' %}">Read Pelanggan</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{% url 'create_pelanggan' %}">Create Pelanggan</a></li>
-                    </ul>
-                </div>
-            </li>
-
-            <li class="nav-item">
-                <a class="nav-link" data-toggle="collapse" href="#petugas-menu">
-                    <i class="mdi mdi-account-tie menu-icon"></i>
-                    <span class="menu-title">Petugas</span>
-                    <i class="menu-arrow"></i>
-                </a>
-                <div class="collapse" id="petugas-menu">
-                    <ul class="nav flex-column sub-menu">
-                        <li class="nav-item"><a class="nav-link" href="{% url 'read_petugas' %}">Read Petugas</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{% url 'create_petugas' %}">Create Petugas</a></li>
-                    </ul>
-                </div>
-            </li>
-
-            <li class="nav-item">
-                <a class="nav-link" data-toggle="collapse" href="#tipelayanan-menu">
-                    <i class="mdi mdi-layers menu-icon"></i>
-                    <span class="menu-title">Tipe Layanan</span>
-                    <i class="menu-arrow"></i>
-                </a>
-                <div class="collapse" id="tipelayanan-menu">
-                    <ul class="nav flex-column sub-menu">
-                        <li class="nav-item"><a class="nav-link" href="{% url 'read_tipelayanan' %}">Read Tipe Layanan</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{% url 'create_tipelayanan' %}">Create Tipe Layanan</a></li>
-                    </ul>
-                </div>
-            </li>
-
-            <li class="nav-item">
-                <a class="nav-link" data-toggle="collapse" href="#reservasi-menu">
-                    <i class="mdi mdi-calendar-check menu-icon"></i>
-                    <span class="menu-title">Reservasi</span>
-                    <i class="menu-arrow"></i>
-                </a>
-                <div class="collapse" id="reservasi-menu">
-                    <ul class="nav flex-column sub-menu">
-                        <li class="nav-item"><a class="nav-link" href="{% url 'read_reservasi' %}">Read Reservasi</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{% url 'create_reservasi' %}">Create Reservasi</a></li>
-                    </ul>
-                </div>
-            </li>
-
-            <li class="nav-item">
-                <a class="nav-link" data-toggle="collapse" href="#detailreservasi-menu">
-                    <i class="mdi mdi-file-document-box menu-icon"></i>
-                    <span class="menu-title">Detail Reservasi</span>
-                    <i class="menu-arrow"></i>
-                </a>
-                <div class="collapse" id="detailreservasi-menu">
-                    <ul class="nav flex-column sub-menu">
-                        <li class="nav-item"><a class="nav-link" href="{% url 'read_detailreservasi' %}">Read Detail Reservasi</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{% url 'create_detailreservasi' %}">Create Detail Reservasi</a></li>
-                    </ul>
-                </div>
-            </li>
-
-            <li class="nav-item">
-                <a class="nav-link" data-toggle="collapse" href="#laporan-menu">
-                    <i class="mdi mdi-chart-line menu-icon"></i>
-                    <span class="menu-title">Laporan</span>
-                    <i class="menu-arrow"></i>
-                </a>
-                <div class="collapse" id="laporan-menu">
-                    <ul class="nav flex-column sub-menu">
-                        <li class="nav-item"><a class="nav-link" href="{% url 'laporan_transaksi' %}">Laporan Transaksi</a></li>
-                    </ul>
-                </div>
-            </li>
-
-            <li class="nav-item">
-                <a class="nav-link text-danger" href="{% url 'logout' %}">
-                    <i class="mdi mdi-logout"></i>
-                    <span class="menu-title">Logout</span>
+                <a href="{% url 'read_pelanggan' %}">
+                    <i class="fas fa-fw fa-users"></i> Pelanggan
                 </a>
             </li>
-
+            
+            <li class="nav-item">
+                <a href="{% url 'read_petugas' %}">
+                    <i class="fas fa-fw fa-user-tie"></i> Petugas
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a href="{% url 'read_tipelayanan' %}">
+                    <i class="fas fa-fw fa-hand-sparkles"></i> Tipe Layanan
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a href="{% url 'read_reservasi' %}">
+                    <i class="fas fa-fw fa-calendar-check"></i> Reservasi
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a href="{% url 'read_detailreservasi' %}">
+                    <i class="fas fa-fw fa-list"></i> Detail Reservasi
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a href="{% url 'laporan_transaksi' %}">
+                    <i class="fas fa-fw fa-file-alt"></i> Laporan
+                </a>
+            </li>
+            
+            <li class="nav-item mt-5">
+                <a href="{% url 'logout' %}">
+                    <i class="fas fa-fw fa-sign-out-alt"></i> Logout
+                </a>
+            </li>
         </ul>
-    </nav>
-
-    <!-- MAIN CONTENT -->
-    <div class="container-fluid page-body-wrapper">
-        <div class="main-panel">
-            <div class="content-wrapper">
-
+        
+        <!-- Content Wrapper -->
+        <div id="content-wrapper">
+            <!-- Topbar -->
+            <nav class="topbar">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Sistem Manajemen Salon</h5>
+                    <span>{{ user.username }}</span>
+                </div>
+            </nav>
+            
+            <!-- Main Content -->
+            <div class="container-fluid p-4">
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="close" data-dismiss="alert">
+                            <span>&times;</span>
+                        </button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                
                 {% block content %}
                 {% endblock %}
-
             </div>
         </div>
     </div>
-
-    <!-- Jquery + Vendor JS -->
-    <script src="{% static 'assets/vendors/js/vendor.bundle.base.js' %}"></script>
-    <script src="{% static 'assets/vendors/jquery-file-upload/vendor/jquery.ui.widget.js' %}"></script>
-    <script src="{% static 'assets/vendors/jquery-file-upload/jquery.fileupload.js' %}"></script>
-
-    <!-- Bootstrap -->
-    <script src="{% static 'assets/vendors/js/bootstrap.min.js' %}"></script>
-
-    <!-- Template Core JS -->
-    <script src="{% static 'assets/js/misc.js' %}"></script>
-    <script src="{% static 'assets/js/dashboard.js' %}"></script>
-
+    
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

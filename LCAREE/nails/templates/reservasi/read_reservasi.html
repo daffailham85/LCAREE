@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static %}
+{% load static custom_filters %}
 {% block title %}Data Reservasi{% endblock %}
 {% block content %}
 
@@ -36,18 +36,10 @@
             <thead>
               <tr>
                 <th>No</th>
-                <th>
-                  <a href="?sort=no_reservasi&order={% if order == 'asc' %}desc{% else %}asc{% endif %}">
-                    No Reservasi
-                  </a>
-                </th>
+                <th>ID Reservasi</th>
                 <th>Pelanggan</th>
                 <th>Petugas</th>
-                <th>
-                  <a href="?sort=tanggal_reservasi&order={% if order == 'asc' %}desc{% else %}asc{% endif %}">
-                    Tanggal
-                  </a>
-                </th>
+                <th>Tanggal</th>
                 <th>Waktu</th>
                 <th>Detail Layanan</th>
                 <th>Total (Rp)</th>
@@ -59,7 +51,7 @@
               {% for r in reservasiobj %}
               <tr>
                 <td>{{ forloop.counter }}</td>
-                <td>{{ r.no_reservasi }}</td>
+                <td>{{ r.id_reservasi }}</td>
                 <td>{{ r.id_pelanggan.nama_pelanggan }}</td>
                 <td>{{ r.id_petugas.nama_petugas }}</td>
                 <td>{{ r.tanggal_reservasi|date:"d-m-Y" }}</td>
@@ -67,33 +59,24 @@
 
                 <!-- DETAIL LAYANAN -->
                 <td>
-                  {% with details=details_by_reservasi[r.id_reservasi] %}
-                    {% if details %}
-                      <ul class="pl-3">
-                        {% for d in details %}
-                        <li>{{ d.id_layanan.nama_layanan }} – Rp{{ d.harga_final }}</li>
-                        {% endfor %}
-                      </ul>
-                    {% else %}
-                      <span class="text-muted">Tidak ada layanan</span>
-                    {% endif %}
-                  {% endwith %}
+                  {% if r.id_reservasi in details_by_reservasi.keys %}
+                    <ul class="pl-3">
+                      {% for d in details_by_reservasi|get_item:r.id_reservasi %}
+                      <li>{{ d.id_layanan.nama_layanan }} – Rp {{ d.harga_final|rupiah_currency }}</li>
+                      {% endfor %}
+                    </ul>
+                  {% else %}
+                    <span class="text-muted">Tidak ada layanan</span>
+                  {% endif %}
                 </td>
 
                 <!-- TOTAL HARGA -->
                 <td>
-                  {% with details=details_by_reservasi[r.id_reservasi] %}
-                    {% if details %}
-                      {% with total=0 %}
-                        {% for d in details %}
-                          {% with total=total|add:d.harga_final %}{% endwith %}
-                        {% endfor %}
-                        Rp{{ total }}
-                      {% endwith %}
-                    {% else %}
-                      Rp0
-                    {% endif %}
-                  {% endwith %}
+                  {% if r.id_reservasi in totals_by_reservasi.keys %}
+                    Rp {{ totals_by_reservasi|get_item:r.id_reservasi|rupiah_currency }}
+                  {% else %}
+                    Rp 0
+                  {% endif %}
                 </td>
 
                 <!-- AKSI -->
@@ -107,7 +90,7 @@
                      Delete
                   </a>
 
-                  <a href="{% url 'pdf_nota_reservasi' r.id_reservasi %}"
+                  <a href="{% url 'nota_reservasi_pdf' r.id_reservasi %}"
                      class="btn btn-info btn-sm mt-1">PDF</a>
                 </td>
               </tr>
